@@ -320,7 +320,7 @@ def ScatterChart(ws,
         x_axis.HasTitle = False
     elif x_title in (True, None):
         x_axis.HasTitle = True
-        x_axis.AxisTitle.Text = "x軸タイトル"
+        x_axis.AxisTitle.Text = "X軸タイトル"
     else:
         x_axis.HasTitle = True
         x_axis.AxisTitle.Text = x_title
@@ -359,7 +359,7 @@ def ScatterChart(ws,
         y_axis.HasTitle = False
     elif y_title in (True, None):
         y_axis.HasTitle = True
-        y_axis.AxisTitle.Text = "y軸タイトル"
+        y_axis.AxisTitle.Text = "Y軸タイトル"
     else:
         y_axis.HasTitle = True
         y_axis.AxisTitle.Text = y_title

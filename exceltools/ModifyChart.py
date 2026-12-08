@@ -316,7 +316,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
         x_axis.HasTitle = False
     elif x_title is True:
         x_axis.HasTitle = True
-        x_axis.AxisTitle.Text = "x軸タイトル"
+        x_axis.AxisTitle.Text = "X軸タイトル"
     elif x_title not in (None, ""):
         x_axis.HasTitle = True
         x_axis.AxisTitle.Text = x_title
@@ -355,7 +355,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
         y_axis.HasTitle = False
     elif y_title is True:
         y_axis.HasTitle = True
-        y_axis.AxisTitle.Text = "y軸タイトル"
+        y_axis.AxisTitle.Text = "Y軸タイトル"
     elif y_title not in (None, ""):
         y_axis.HasTitle = True
         y_axis.AxisTitle.Text = y_title

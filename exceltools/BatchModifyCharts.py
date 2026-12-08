@@ -76,7 +76,8 @@ def BatchModifyCharts(
     target : {"sheet", "book", "selected", "dir"}
         "sheet": ws のグラフ、"book": wb の全ワークシートのグラフ。
         "selected": アクティブなExcelで選択中のグラフのみ。
-        Ctrlを押しながらグラフをクリックして複数(1つ以上)選択してください。
+        通常クリックで1つ、Ctrlを押しながらクリックして複数のグラフを選択できます。
+        グラフ内の軸や凡例などを選択した状態にも対応します。
         このモードでは ws・wb を指定できません。
         省略した対象は、アクティブなブック・シートから取得します。
     ws : xlwings.Sheet, optional
@@ -187,18 +188,28 @@ def BatchModifyCharts(
         if app is None or app.books.active is None:
             raise RuntimeError("アクティブなExcelブックがありません。")
         sheet = app.books.active.sheets.active
+        # ModifyChart による選択解除・名前変更の前に対象を固定する。
+        names = []
         try:
             shapes = app.api.Selection.ShapeRange
-        except Exception as exc:
-            raise ValueError(
-                "Ctrlを押しながらグラフを選択してください。(複数可)"
-            ) from exc
-        # ModifyChart による選択解除・名前変更の前に対象を固定する。
-        names = [
-            shapes.Item(i).Name
-            for i in range(1, shapes.Count + 1)
-            if shapes.Item(i).HasChart == -1
-        ]
+        except Exception:
+            shapes = None
+
+        if shapes is not None:
+            # Ctrl選択など、Shapeとして選択されたグラフを優先する。
+            names = [
+                shapes.Item(i).Name
+                for i in range(1, shapes.Count + 1)
+                if shapes.Item(i).HasChart == -1
+            ]
+        if not names:
+            # 通常クリックやグラフ内の要素を選択した場合に対応する。
+            active_chart = app.api.ActiveChart
+            if active_chart is not None:
+                # 独立したグラフシートは対象外。埋め込みグラフのみ取得する。
+                name = active_chart.Parent.Name
+                if name in [chart.name for chart in sheet.charts]:
+                    names = [name]
         jobs = [(sheet, sheet.charts[name]) for name in names]
         
     else:  # "sheet", "book" の場合

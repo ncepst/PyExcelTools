@@ -73,11 +73,28 @@ PRESET = {
         "y2_minor_grid": False,
         "y2_major_tickmark": constants.xlTickMarkNone,
         "y2_minor_tickmark": None,
+        "legend_font_name": "Aptos Narrow 本文"
     },
     "std": {
         "title_font_color": RGB(0,0,0),
         "axis_title_font_color": RGB(0,0,0), 
         "axis_tick_font_color": RGB(0,0,0),
+    },
+    "std2": {
+        "title_font_color": RGB(0,0,0),
+        "axis_title_font_color": RGB(0,0,0), 
+        "axis_tick_font_color": RGB(0,0,0),
+        "axis_tick_font_size": 12,
+        "axis_title_font_size": 12,
+        "title_font_name": "Meiryo UI",
+        "axis_title_font_name": "Meiryo UI",
+        "axis_tick_font_name": "Meiryo UI",
+        "legend_font_name": "Meiryo UI",
+        "plot_area_frame": True,
+        "axis_line": True,
+        "axis_line_color": RGB(0, 0, 0),  
+        "x_major_tickmark": constants.xlTickMarkInside,
+        "y_major_tickmark": constants.xlTickMarkInside,
     },
     "no_grid":{
         "x_major_grid": False,
@@ -111,6 +128,7 @@ PRESET = {
 }
 # std を excel2021 ベースで上書き
 PRESET["std"] = {**PRESET["excel2021"], **PRESET["std"]}
+PRESET["std2"] = {**PRESET["excel2021"], **PRESET["std2"]}
 # std ベースで上書き
 PRESET["no_grid"] = {**PRESET["std"], **PRESET["no_grid"]}
 PRESET["grid"] = {**PRESET["std"], **PRESET["grid"]}
@@ -656,6 +674,12 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
         print("チャートエリア、プロットエリアの設定でエラー:",e)
 
     try: 
+        # 軸タイトルの余白に None が指定された場合は既定値の 0 を使う。
+        if x_title_space is None:
+            x_title_space = 0
+        if y_title_space is None:
+            y_title_space = 0
+
         # 凡例を一度無効にする(例外あり)
         if isinstance(legend, str) and "right" in legend:
             ch.HasLegend = True
@@ -758,6 +782,8 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
             ch.HasLegend = False
         else:
             ch.HasLegend = True
+            if p.get("legend_font_name") is not None:
+                ch.Legend.Format.TextFrame2.TextRange.Font.Name = p.get("legend_font_name")
             if legend_font_size not in (None, ""):
                 ch.Legend.Format.TextFrame2.TextRange.Font.Size = legend_font_size
             if legend_width_inc!=0:
@@ -786,6 +812,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                     ch.Legend.Format.Line.Visible = True
                 if "tb" in legend: # text black
                     ch.Legend.Format.TextFrame2.TextRange.Font.Fill.ForeColor.RGB = RGB(0, 0, 0)
+                
     except Exception as e:
         print("凡例 もしくは プロットエリアの調整でエラー:",e)
 

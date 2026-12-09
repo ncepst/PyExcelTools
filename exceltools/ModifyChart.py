@@ -73,7 +73,8 @@ PRESET = {
         "y2_minor_grid": False,
         "y2_major_tickmark": constants.xlTickMarkNone,
         "y2_minor_tickmark": None,
-        "legend_font_name": "Aptos Narrow 本文"
+        "legend_font_name": "Aptos Narrow 本文",
+        "x_log": None,
     },
     "std": {
         "title_font_color": RGB(0,0,0),
@@ -95,6 +96,15 @@ PRESET = {
         "axis_line_color": RGB(0, 0, 0),  
         "x_major_tickmark": constants.xlTickMarkInside,
         "y_major_tickmark": constants.xlTickMarkInside,
+        "title_font_size": 18,
+    },
+    "std3": {
+        "x_minor_grid": True,
+        "x_minor_tickmark": constants.xlTickMarkInside,
+    },
+    "log":{
+        "marker": "N",
+        "x_log": True,
     },
     "no_grid":{
         "x_major_grid": False,
@@ -129,6 +139,8 @@ PRESET = {
 # std を excel2021 ベースで上書き
 PRESET["std"] = {**PRESET["excel2021"], **PRESET["std"]}
 PRESET["std2"] = {**PRESET["excel2021"], **PRESET["std2"]}
+PRESET["std3"] = {**PRESET["std2"], **PRESET["std3"]}
+PRESET["log"] = {**PRESET["std3"], **PRESET["log"]}
 # std ベースで上書き
 PRESET["no_grid"] = {**PRESET["std"], **PRESET["no_grid"]}
 PRESET["grid"] = {**PRESET["std"], **PRESET["grid"]}
@@ -145,7 +157,7 @@ marker_map = {
 # 優先順位 series cfg > 引数 > preset
 def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 ws = None,                    # None (系列ごとにRange指定する場合のみWorksheetオブジェクトを指定)
-                preset: Literal["excel2021", "std", "no_grid", "grid", "no_change"] = "std",   # プリセットスタイル名
+                preset: Literal["excel2021", "std", "std2", "std3", "log", "no_grid", "grid", "no_change"] = "std",   # プリセットスタイル名
                 width_cm = None,              # グラフ幅(cm), Noneで変更なし
                 height_cm = None,             # グラフ高さ(cm), Noneで変更なし
                 name = None,                  # グラフ名変更, Noneで変更なし
@@ -165,7 +177,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 x_max: float|str|None = None, # X軸最大値, "auto"で自動調整, Noneで変更なし
                 x_major: float|None = None,   # X軸主目盛間隔, Noneで変更なし, グリッド線表示設定はPRESET
                 x_minor: float|None = None,   # X軸副目盛間隔, Noneで変更なし, グリッド線表示設定はPRESET
-                x_cross = None,               # Y軸との交差位置, Noneで変更なし
+                x_cross = None,               # Y軸との交差位置, Noneまたは空文字で最小値
                 x_format: Literal[None, "0", "0.0", "0.00", "0.0E+00", "0%", "#,##0"] = None,          # X軸表示形式 ("0.00", "0.0E+00", "0%" など), Noneで変更なし
                 x_log: Literal[None, True] = None,      # Trueで対数表示, Noneで変更なし
                 y_title: Literal[None, False, "Y軸タイトル"] = None, # Y軸タイトル, Noneで変更なし
@@ -174,7 +186,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 y_max: float|str|None = None,  
                 y_major: float|None = None,    
                 y_minor: float|None = None,    
-                y_cross = None,                    # X軸との交差位置, Noneで変更なし        
+                y_cross = None,                    # X軸との交差位置, Noneまたは空文字で最小値        
                 y_format: Literal[None, "0", "0.0", "0.00", "0.0E+00", "0%", "#,##0"] = None,              
                 y_log: Literal[None, True] = None,       
                 y2_title: Literal[None, False, "副軸タイトル"]  = None, # Y軸タイトル文字列, Falseで無効化, Noneで変更なし
@@ -183,9 +195,9 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 y2_major: float|None = None,
                 y2_minor: float|None = None,
                 y2_format: Literal[None, "0", "0.0", "0.00", "0.0E+00", "0%", "#,##0"] = None,
-                y2_log: Literal[None, True] = None,       
+                y2_log: Literal[None, True] = None,
                 frame_color: Literal[None, False, 0] = None, # グラフ枠色 (False:枠なし, 0:黒枠, Noneでpreset)
-                legend: Literal[False, None, "right", "TR+bw+fb", "TC+bw+fb", "TL+bw+fb", "BL+bw+fb", "BC+bw+fb", "BR+bw+fb", "TR", "TL", ""] = None,    # 凡例表示(False:非表示, Noneで変更なし, "right"で右側に表示) 
+                legend: Literal[True, False, None, "right", "bw+fb+tb", "TR+bw+fb", "TC+bw+fb", "TL+bw+fb", "BL+bw+fb", "BC+bw+fb", "BR+bw+fb", "TR", "TL", ""] = None,    # 凡例表示(True:既存を保持し、なければ表示、False:非表示, Noneで変更なし, "right"で右側に表示) 
                 legend_font_size = None,           # 凡例のフォントサイズ, Noneで変更なし
                 legend_width_inc = 0,              # 凡例ボックスの幅増減(pt)
                 legend_height_inc = 0,             # 凡例ボックスの高さ増減(pt)
@@ -270,14 +282,16 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
 
     # Chart本体 → api[1]
     ch = chart.api[1]
+    keep_legend = legend is True and ch.HasLegend
 
     # グラフタイトル
     if title is False:
         ch.HasTitle = True
         ch.ChartTitle.Text = ""
     elif title is True:
-        ch.HasTitle = True
-        ch.ChartTitle.Text = "グラフタイトル"    
+        if ch.HasTitle is False or ch.ChartTitle.Text == "":
+            ch.HasTitle = True
+            ch.ChartTitle.Text = "グラフタイトル"    
     elif title not in (None, ""):
         ch.HasTitle = True
         ch.ChartTitle.Text = title
@@ -304,19 +318,20 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
         x_axis.MajorUnit = x_major   # 目盛間隔          
     if x_minor not in (None, ""):
         x_axis.MinorUnit = x_minor        
-    if x_cross not in (None, ""):    # 交差位置(縦軸との交点)
-        x_axis.CrossesAt = x_cross
     if x_format not in (None, ""): 
         x_axis.TickLabels.NumberFormatLocal = x_format
-    if x_log not in (None, ""):
+    if x_log in (None, "") and p.get("x_log") is not None:
+        x_axis.ScaleType = 1 if p.get("x_log") == True else 0
+    elif x_log not in (None, ""):
         x_axis.ScaleType = 1 if x_log == True else 0
 
     # 横軸のタイトル
     if x_title is False:
         x_axis.HasTitle = False
     elif x_title is True:
-        x_axis.HasTitle = True
-        x_axis.AxisTitle.Text = "X軸タイトル"
+        if x_axis.HasTitle is False:
+            x_axis.HasTitle = True
+            x_axis.AxisTitle.Text = "X軸タイトル"
     elif x_title not in (None, ""):
         x_axis.HasTitle = True
         x_axis.AxisTitle.Text = x_title
@@ -343,8 +358,6 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
         y_axis.MajorUnit = y_major   # 目盛間隔
     if y_minor not in (None, ""):
         y_axis.MinorUnit = y_minor
-    if y_cross not in (None, ""):    # 交差位置(縦軸との交点)
-        y_axis.CrossesAt = y_cross
     if y_format not in (None, ""): 
         y_axis.TickLabels.NumberFormatLocal = y_format
     if y_log not in (None, ""):
@@ -354,8 +367,9 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
     if y_title is False:
         y_axis.HasTitle = False
     elif y_title is True:
-        y_axis.HasTitle = True
-        y_axis.AxisTitle.Text = "Y軸タイトル"
+        if y_axis.HasTitle is False:
+            y_axis.HasTitle = True
+            y_axis.AxisTitle.Text = "Y軸タイトル"
     elif y_title not in (None, ""):
         y_axis.HasTitle = True
         y_axis.AxisTitle.Text = y_title
@@ -532,7 +546,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                     if "r2" in t_option: 
                         trend.DisplayRSquared = True # 決定係数(R²)を表示
             
-            if cfg.get("legend") is False:
+            if not keep_legend and cfg.get("legend") is False:
                 series.HasLegendKey = False
                 
             if cfg.get("data_label", False):
@@ -605,17 +619,32 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 y2.TickLabels.NumberFormatLocal = y2_format
             if y2_log not in (None, ""):
                 y2.ScaleType = 1 if y2_log == True else 0
+            # y2.Crosses = constants.xlAxisCrossesMinimum
             if y2_title is False:
                 y2.HasTitle = False
             elif y2_title is True:
-                y2.HasTitle = True
-                y2.AxisTitle.Text = "副軸タイトル"
+                if y2.HasTitle is False:
+                    y2.HasTitle = True
+                    y2.AxisTitle.Text = "副軸タイトル"
             elif y2_title not in (None, ""):
                 y2.HasTitle = True
                 y2.AxisTitle.Text = y2_title
     except Exception as e:
         print("副軸の設定でエラー:",e)
         
+    try:
+        # 主軸の交点を軸スケールの設定後に決める。
+        for axis, crossing in ((x_axis, x_cross), (y_axis, y_cross)):
+            if crossing == "keep":
+                continue
+            if crossing in (None, ""):
+                axis.Crosses = constants.xlAxisCrossesMinimum
+            else:
+                axis.CrossesAt = crossing
+    except Exception as e:
+        print("軸の交点設定でエラー:", e)
+
+
     try:
         # 軸のフォント設定
         for ax in axes: 
@@ -685,7 +714,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
             ch.HasLegend = True
             if legend_font_size not in (None, ""):
                 ch.Legend.Format.TextFrame2.TextRange.Font.Size = legend_font_size
-        elif legend not in (None, ""):
+        elif legend is False or (isinstance(legend, str) and any(flag in legend for flag in "TBRLC")):
             ch.HasLegend = False
         
         # プロットエリアの調整
@@ -776,12 +805,13 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
             plot_area.InsideHeight = height
         
         # 凡例設定
-        if  legend in (None, ""):
+        if legend in (None, "") or keep_legend:
             pass
         elif legend is False:
             ch.HasLegend = False
         else:
-            ch.HasLegend = True
+            if not ch.HasLegend:
+                ch.HasLegend = True
             if p.get("legend_font_name") is not None:
                 ch.Legend.Format.TextFrame2.TextRange.Font.Name = p.get("legend_font_name")
             if legend_font_size not in (None, ""):

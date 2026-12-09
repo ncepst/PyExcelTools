@@ -73,7 +73,8 @@ PRESET = {
         "y2_minor_grid": False,
         "y2_major_tickmark": constants.xlTickMarkNone,
         "y2_minor_tickmark": None,
-        "legend_font_name": "Aptos Narrow 本文"
+        "legend_font_name": "Aptos Narrow 本文",
+        "x_log": None,
     },
     "std": {
         "title_font_color": RGB(0,0,0),
@@ -95,6 +96,15 @@ PRESET = {
         "axis_line_color": RGB(0, 0, 0),  
         "x_major_tickmark": constants.xlTickMarkInside,
         "y_major_tickmark": constants.xlTickMarkInside,
+        "title_font_size": 18,
+    },
+    "std3": {
+        "x_minor_grid": True,
+        "x_minor_tickmark": constants.xlTickMarkInside,
+    },
+    "log":{
+        "marker": "N",
+        "x_log": True,
     },
     "no_grid":{
         "x_major_grid": False,
@@ -129,6 +139,8 @@ PRESET = {
 # std を excel2021 ベースで上書き
 PRESET["std"] = {**PRESET["excel2021"], **PRESET["std"]}
 PRESET["std2"] = {**PRESET["excel2021"], **PRESET["std2"]}
+PRESET["std3"] = {**PRESET["std2"], **PRESET["std3"]}
+PRESET["log"] = {**PRESET["std3"], **PRESET["log"]}
 # std ベースで上書き
 PRESET["no_grid"] = {**PRESET["std"], **PRESET["no_grid"]}
 PRESET["grid"] = {**PRESET["std"], **PRESET["grid"]}
@@ -150,7 +162,7 @@ def ScatterChart(ws,
                  paste_range = "A1",
                  width_cm = 12.54,
                  height_cm = 7.54,
-                 preset: Literal["excel2021", "std", "no_grid", "grid", "no_change"]= "std",
+                 preset: Literal["excel2021", "std", "std2", "std3", "log", "no_grid", "grid", "no_change"]= "std",
                  name = None,
                  title: Literal[None, False, "タイトル"] = False,       # 無効化:False
                  title_font_color = None,
@@ -167,7 +179,7 @@ def ScatterChart(ws,
                  x_max = None,
                  x_major = None,
                  x_minor = None,
-                 x_cross = None,
+                 x_cross = None,  # None または空文字で X 軸の最小値
                  x_format: Literal[None, "0", "0.0", "0.00", "0.0E+00", "0%", "#,##0"]= None,
                  x_log: Literal[None, True] = None,
                  y_title: Literal[None, False, "Y軸タイトル"] = False,     # 無効化:False
@@ -176,7 +188,7 @@ def ScatterChart(ws,
                  y_max = None,
                  y_major = None,
                  y_minor = None,
-                 y_cross = None,
+                 y_cross = None,  # None または空文字で Y 軸の最小値
                  y_format: Literal[None, "0", "0.0", "0.00", "0.0E+00", "0%", "#,##0"] = None,
                  y_log: Literal[None, True] = None,
                  y2_title: Literal[None, False, "副軸タイトル"] = False,
@@ -187,7 +199,7 @@ def ScatterChart(ws,
                  y2_format: Literal[None, "0", "0.0", "0.00", "0.0E+00", "0%", "#,##0"] = None,
                  y2_log: Literal[None, True] = None,
                  frame_color: Literal[None, False, 0] = None,    # 枠なし:False, 黒枠:0
-                 legend: Literal[False, None, "right", "TR+bw+fb", "TC+bw+fb", "TL+bw+fb", "BL+bw+fb", "BC+bw+fb", "BR+bw+fb", "TR", "TL", ""] = False,      # 無効化:False
+                 legend: Literal[False, None, "right", "bw+fb+tb", "TR+bw+fb", "TC+bw+fb", "TL+bw+fb", "BL+bw+fb", "BC+bw+fb", "BR+bw+fb", "TR", "TL", ""] = False,      # 無効化:False
                  legend_font_size = None,
                  legend_width_inc = 0,
                  legend_height_inc = 0,
@@ -308,11 +320,11 @@ def ScatterChart(ws,
         x_axis.MajorUnit = x_major   # 目盛間隔          
     if x_minor not in (None, ""):
         x_axis.MinorUnit = x_minor         
-    if x_cross not in (None, ""):    # 交差位置(縦軸との交点)
-        x_axis.CrossesAt = x_cross
     if x_format not in (None, ""): 
         x_axis.TickLabels.NumberFormatLocal = x_format
-    if x_log not in (None, ""):
+    if x_log in (None, "") and p.get("x_log") is not None:
+        x_axis.ScaleType = 1 if p.get("x_log") == True else 0
+    elif x_log not in (None, ""):
         x_axis.ScaleType = 1 if x_log == True else 0
 
     # 横軸のタイトル
@@ -347,8 +359,6 @@ def ScatterChart(ws,
         y_axis.MajorUnit = y_major   # 目盛間隔
     if y_minor not in (None, ""):
         y_axis.MinorUnit = y_minor 
-    if y_cross not in (None, ""):    # 交差位置(縦軸との交点)
-        y_axis.CrossesAt = y_cross
     if y_format not in (None, ""): 
         y_axis.TickLabels.NumberFormatLocal = y_format
     if y_log not in (None, ""):
@@ -543,6 +553,13 @@ def ScatterChart(ws,
         except Exception as e:
             print(f"系列{i}の設定でエラー発生:{e}")
     
+    # 系列とスケールの設定後に、主軸の交点を設定する。
+    for axis, crossing in ((x_axis, x_cross), (y_axis, y_cross)):
+        if crossing in (None, ""):
+            axis.Crosses = constants.xlAxisCrossesMinimum
+        else:
+            axis.CrossesAt = crossing
+
     # フォーマットの設定 -------------------------------------------------
     try:
         # タイトルの設定
@@ -607,6 +624,7 @@ def ScatterChart(ws,
                 y2.TickLabels.NumberFormatLocal = y2_format
             if y2_log not in (None, ""):
                 y2.ScaleType = 1 if y2_log == True else 0
+            # y2.Crosses = constants.xlAxisCrossesMinimum # 第2横軸が第2縦軸と交わる高さを指定
             if y2_title in (False, ""):
                 y2.HasTitle = False
             elif y2_title in (True, None):

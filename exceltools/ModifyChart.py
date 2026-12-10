@@ -103,7 +103,6 @@ PRESET = {
     },
     "lin": {
         "marker": "N",
-        "x_log": False,
     },
     "log":{
         "marker": "N",
@@ -154,10 +153,10 @@ PRESET["std2"] = {**PRESET["excel2021"], **PRESET["std2"]}
 PRESET["no_grid"] = {**PRESET["std"], **PRESET["no_grid"]}
 PRESET["grid"] = {**PRESET["std"], **PRESET["grid"]}
 PRESET["std3"] = {**PRESET["std2"], **PRESET["std3"]}
-PRESET["lin"] = {**PRESET["std3"], **PRESET["lin"]}
+PRESET["lin"] = {**PRESET["std2"], **PRESET["lin"]}
 PRESET["log"] = {**PRESET["std3"], **PRESET["log"]}
 PRESET["loglog"] = {**PRESET["log"], **PRESET["loglog"]}
-PRESET["y2"] = {**PRESET["std3"], **PRESET["y2"]}
+PRESET["y2"] = {**PRESET["std2"], **PRESET["y2"]}
 
 marker_map = {
         "C":constants.xlMarkerStyleCircle,

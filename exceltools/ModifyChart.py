@@ -170,7 +170,7 @@ marker_map = {
 # 優先順位 series cfg > 引数 > preset
 def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 ws = None,                    # None (系列ごとにRange指定する場合のみWorksheetオブジェクトを指定)
-                preset: Literal["excel2021", "std", "std2", "std3", "lin", "log", "y2", "no_grid", "grid", "no_change"] = "std",   # プリセットスタイル名
+                preset: Literal["excel2021", "std", "std2", "lin", "log", "y2", "std3", "no_grid", "grid", "no_change"] = "std",   # プリセットスタイル名
                 width_cm = None,              # グラフ幅(cm), Noneで変更なし
                 height_cm = None,             # グラフ高さ(cm), Noneで変更なし
                 name = None,                  # グラフ名変更, Noneで変更なし

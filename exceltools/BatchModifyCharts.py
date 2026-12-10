@@ -14,7 +14,7 @@ def BatchModifyCharts(
     wb: Any = None,
     directory: str | Path | None = None,
     recursive: bool = False,
-    preset: Literal["excel2021", "std", "std2", "lin", "log", "std3", "no_grid", "grid", "no_change"] = "std",   # プリセットスタイル名
+    preset: Literal["excel2021", "std", "std2", "lin", "log", "y2", "std3", "no_grid", "grid", "no_change"] = "std",   # プリセットスタイル名
     width_cm = None,              # グラフ幅(cm), Noneで変更なし
     height_cm = None,             # グラフ高さ(cm), Noneで変更なし
     name = None,                  # グラフ名変更, Noneで変更なし

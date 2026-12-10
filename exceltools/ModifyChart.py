@@ -74,7 +74,6 @@ PRESET = {
         "y2_major_tickmark": constants.xlTickMarkNone,
         "y2_minor_tickmark": None,
         "legend_font_name": "Aptos Narrow 本文",
-        "x_log": None,
     },
     "std": {
         "title_font_color": RGB(0,0,0),
@@ -102,9 +101,21 @@ PRESET = {
         "x_minor_grid": True,
         "x_minor_tickmark": constants.xlTickMarkInside,
     },
+    "lin": {
+        "marker": "N",
+        "x_log": False,
+    },
     "log":{
         "marker": "N",
         "x_log": True,
+    },
+    "loglog":{
+        "y_log": True,
+        "y_minor_grid": True,
+        "y_minor_tickmark": constants.xlTickMarkInside,
+    },
+    "y2":{
+        "y2": True,
     },
     "no_grid":{
         "x_major_grid": False,
@@ -139,11 +150,14 @@ PRESET = {
 # std を excel2021 ベースで上書き
 PRESET["std"] = {**PRESET["excel2021"], **PRESET["std"]}
 PRESET["std2"] = {**PRESET["excel2021"], **PRESET["std2"]}
-PRESET["std3"] = {**PRESET["std2"], **PRESET["std3"]}
-PRESET["log"] = {**PRESET["std3"], **PRESET["log"]}
 # std ベースで上書き
 PRESET["no_grid"] = {**PRESET["std"], **PRESET["no_grid"]}
 PRESET["grid"] = {**PRESET["std"], **PRESET["grid"]}
+PRESET["std3"] = {**PRESET["std2"], **PRESET["std3"]}
+PRESET["lin"] = {**PRESET["std3"], **PRESET["lin"]}
+PRESET["log"] = {**PRESET["std3"], **PRESET["log"]}
+PRESET["loglog"] = {**PRESET["log"], **PRESET["loglog"]}
+PRESET["y2"] = {**PRESET["std3"], **PRESET["y2"]}
 
 marker_map = {
         "C":constants.xlMarkerStyleCircle,
@@ -157,7 +171,7 @@ marker_map = {
 # 優先順位 series cfg > 引数 > preset
 def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 ws = None,                    # None (系列ごとにRange指定する場合のみWorksheetオブジェクトを指定)
-                preset: Literal["excel2021", "std", "std2", "std3", "log", "no_grid", "grid", "no_change"] = "std",   # プリセットスタイル名
+                preset: Literal["excel2021", "std", "std2", "std3", "lin", "log", "y2", "no_grid", "grid", "no_change"] = "std",   # プリセットスタイル名
                 width_cm = None,              # グラフ幅(cm), Noneで変更なし
                 height_cm = None,             # グラフ高さ(cm), Noneで変更なし
                 name = None,                  # グラフ名変更, Noneで変更なし
@@ -360,7 +374,9 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
         y_axis.MinorUnit = y_minor
     if y_format not in (None, ""): 
         y_axis.TickLabels.NumberFormatLocal = y_format
-    if y_log not in (None, ""):
+    if y_log in (None, "") and p.get("y_log") is not None:
+        y_axis.ScaleType = 1 if p.get("y_log") == True else 0
+    elif y_log not in (None, ""):
         y_axis.ScaleType = 1 if y_log == True else 0
 
     # 縦軸のタイトル
@@ -592,6 +608,13 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
         
     try:
         # 副軸の設定
+        if use_secondary == False:
+            if y2_title not in (None, "", False) or p.get("y2") == True:
+                series.AxisGroup = constants.xlSecondary
+                use_secondary = True
+                if y2_title == None:
+                    y2_title = True
+                    
         if use_secondary:
             y2 = ch.Axes(AxisType.xlValue, constants.xlSecondary)
             axes.append(y2)
@@ -629,6 +652,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
             elif y2_title not in (None, ""):
                 y2.HasTitle = True
                 y2.AxisTitle.Text = y2_title
+                     
     except Exception as e:
         print("副軸の設定でエラー:",e)
         
@@ -642,6 +666,8 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
             else:
                 axis.CrossesAt = crossing
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         print("軸の交点設定でエラー:", e)
 
 

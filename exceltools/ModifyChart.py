@@ -227,6 +227,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 height_inc = 0,                    # プロットエリアの高さ増減(pt)
                 right_space = 0,                   # plot_area_space="abs"のときの右のスペース指定
                 y2_title_space = +0,
+                keep_axis_color: bool = False,     # Trueで軸目盛・軸タイトルの文字色を維持
                 ):
     r"""
     C:\Users\*****\AppData\Local\Programs\Python\Python31*\Lib\site-packages\exceltools
@@ -608,7 +609,8 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 pass
             elif p.get("axis_line") is True:
                 ax.Format.Line.Visible = True
-                ax.Format.Line.ForeColor.RGB = p.get("axis_line_color")
+                if keep_axis_color is not True:
+                    ax.Format.Line.ForeColor.RGB = p.get("axis_line_color")
                 ax.Format.Line.Weight = p.get("axis_line_weight")
             elif p.get("axis_line") is False:
                 ax.Format.Line.Visible = False
@@ -686,13 +688,15 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
         # 軸のフォント設定
         for ax in axes: 
             tl_font = ax.TickLabels.Font
-            tl_font.Color = p.get("axis_tick_font_color")
+            if keep_axis_color is not True:
+                tl_font.Color = p.get("axis_tick_font_color")
             tl_font.Size = p.get("axis_tick_font_size")
             tl_font.Name = p.get("axis_tick_font_name")
             tl_font.Bold = p.get("axis_tick_font_bold")
             if ax.HasTitle:
                 ax_font = ax.AxisTitle.Format.TextFrame2.TextRange.Font
-                ax_font.Fill.ForeColor.RGB = p.get("axis_title_font_color")
+                if keep_axis_color is not True:
+                    ax_font.Fill.ForeColor.RGB = p.get("axis_title_font_color")
                 ax_font.Bold = p.get("axis_title_font_bold")
                 ax_font.Size = p.get("axis_title_font_size")
                 ax_font.Name = p.get("axis_title_font_name")

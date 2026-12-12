@@ -5,7 +5,7 @@
 対象環境は Windows + Excel （Excel 2021 以降推奨）+ Python 3.10 以降 となります。  
 使用する主なライブラリは `xlwings` と `win32com` です。
 
-コードは以下のディレクトリを参照
+コードは以下のディレクトリを参照  
 https://github.com/ncepst/PyExcelTools/tree/main/exceltools
 
 ## 基本的な使い方

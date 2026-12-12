@@ -15,8 +15,8 @@ def main():
         import random
         r = random.randint(0, 100)
 
-        chart = ModifyChart(title=f"タイトル{r}", width_cm=12, height_cm=8, title_space=0, x_major=15,
-                            NS=1, plot_area_space="absolute", height_inc=0,width_inc=0)
+        chart = ModifyChart(title=f"タイトル{r}", width_cm=12, height_cm=8, preset="std1", 
+                            title_space=0, x_major=15, plot_area_space="absolute", height_inc=0, width_inc=0)
 
         wb.app.screen_updating = True
 

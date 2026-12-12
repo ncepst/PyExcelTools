@@ -69,7 +69,7 @@ def BatchModifyCharts(
     height_inc = 0,                    # プロットエリアの高さ増減(pt)
     right_space = 0,                   # plot_area_space="abs"のときの右のスペース指定
     y2_title_space = 0,
-    keep_axis_color: bool = False,
+    keep_axis_color: bool = False,     # Trueで軸目盛・軸タイトルの文字色を維持
 ) -> list[Any]:
     """シート・ブック内、または選択中のグラフを一括変更します。
 

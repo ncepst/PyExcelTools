@@ -94,6 +94,7 @@ chart1 = ScatterChart(ws = ws,
                       paste_range="A1",
                       width_cm=12.54, 
                       height_cm=7.54,
+                      preset = "std1"
                       name = "",
                       title = "",
                       series_list = [{"color": RGB(68,114,196)}],
@@ -139,8 +140,8 @@ try:
     import random
     r = random.randint(0, 100)
 
-    chart = ModifyChart(title=f"タイトル{r}", width_cm=12, height_cm=8, title_space=0, x_major=15,
-                        NS=1, plot_area_space="absolute", height_inc=0,width_inc=0)
+    chart = ModifyChart(title=f"タイトル{r}", width_cm=12, height_cm=8, preset="std1", title_space=0, x_major=15,
+                        plot_area_space="absolute", height_inc=0, width_inc=0)
 
     wb.app.screen_updating = True
 
@@ -332,8 +333,7 @@ chart2 = ScatterChart(....)
 
 `ModifyChart`を`series_list = None` で実行する場合には、  
 処理する系列数を関数の引数`NS`で指定してください。  
-デフォルト引数では`NS=1`となっています。
-`BatchModifyCharts`については`NS`の自動取得に対応しています。
+`NS = None` （既定） の場合には、`NS`を自動取得します。
 
 一方、`ScatterChart`では、`row` と `col` の値から`NS`が自動計算されます。  
 `row` や `col` が `None` の場合は、`start_range`の入力値から`.end('down').row` 等を使って自動取得されます。   
@@ -351,7 +351,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 title_font_color = None,      # タイトルフォント色(RGB)
                 title_font_size = None,       # タイトルフォントサイズ
                 title_space = +0,             # タイトルとグラフの間隔(pt)
-                NS = 1,                       # データ系列数
+                NS = None,                    # データ系列数
                 series_list: list[dict]|None = None,  # 各系列の設定
                 style = None,                 # 線＋マーカーのスタイル
                 smooth = None,                # Trueで曲線、Falseで折れ線
@@ -397,6 +397,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 width_inc = 0,                     # プロットエリアの幅増減(pt)
                 height_inc = 0,                    # プロットエリアの高さ増減(pt)
                 right_space = 0,                   # plot_area_space="abs"のときの右のスペース指定
+                y2_title_space = 0,
                 ):
 ```
 - 型ヒントには `Python 3.10 以降`の記法を使用しています。

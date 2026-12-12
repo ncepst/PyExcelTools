@@ -75,7 +75,7 @@ PRESET = {
         "y2_minor_tickmark": None,
         "legend_font_name": "Aptos Narrow 本文",
     },
-    "std": {
+    "std1": {
         "title_font_color": RGB(0,0,0),
         "axis_title_font_color": RGB(0,0,0), 
         "axis_tick_font_color": RGB(0,0,0),
@@ -96,6 +96,7 @@ PRESET = {
         "x_major_tickmark": constants.xlTickMarkInside,
         "y_major_tickmark": constants.xlTickMarkInside,
         "title_font_size": 18,
+        "legend_font_size": 10.5,
     },
     "std3": {
         "x_minor_grid": True,
@@ -147,11 +148,12 @@ PRESET = {
     },
 }
 # std を excel2021 ベースで上書き
-PRESET["std"] = {**PRESET["excel2021"], **PRESET["std"]}
+PRESET["std1"] = {**PRESET["excel2021"], **PRESET["std1"]}
 PRESET["std2"] = {**PRESET["excel2021"], **PRESET["std2"]}
+PRESET["std"] = {**PRESET["excel2021"], **PRESET["std2"]}
 # std ベースで上書き
-PRESET["no_grid"] = {**PRESET["std"], **PRESET["no_grid"]}
-PRESET["grid"] = {**PRESET["std"], **PRESET["grid"]}
+PRESET["no_grid"] = {**PRESET["std1"], **PRESET["no_grid"]}
+PRESET["grid"] = {**PRESET["std1"], **PRESET["grid"]}
 PRESET["std3"] = {**PRESET["std2"], **PRESET["std3"]}
 PRESET["lin"] = {**PRESET["std2"], **PRESET["lin"]}
 PRESET["log"] = {**PRESET["std3"], **PRESET["log"]}
@@ -178,7 +180,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 title_font_color = None,      # タイトルフォント色(RGB)
                 title_font_size = None,       # タイトルフォントサイズ
                 title_space = +0,             # タイトルとグラフの間隔(pt)
-                NS: int = 1,                  # データ系列数
+                NS: int = None,                  # データ系列数
                 series_list: list[dict]|None = None,  # 各系列の設定
                 style: Literal[None, "line+marker", "line", "marker", "dash", "dash+marker", "chain"] = None, # 線＋マーカーのスタイル
                 smooth: bool = None,         # Trueで曲線、Falseで折れ線
@@ -220,10 +222,11 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 chart_type: Literal[None, "bar"] = None,  # "bar"で棒グラフに変更
                 x_bold_line: float|None = None,    # x_bold_line=0でx=0が太線
                 y_bold_line: float|None = None,    # y_bold_line=0でy=0が太線
-                plot_area_space: Literal["relative", "absolute"] = "relative", # プロットエリア調整時の基準位置を"absolute"/"relative"で指定
+                plot_area_space: Literal["relative", "absolute"] = "absolute", # プロットエリア調整時の基準位置を"absolute"/"relative"で指定
                 width_inc = 0,                     # プロットエリアの幅増減(pt)
                 height_inc = 0,                    # プロットエリアの高さ増減(pt)
                 right_space = 0,                   # plot_area_space="abs"のときの右のスペース指定
+                y2_title_space = +0,
                 ):
     r"""
     C:\Users\*****\AppData\Local\Programs\Python\Python31*\Lib\site-packages\exceltools
@@ -348,6 +351,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
     elif x_title not in (None, ""):
         x_axis.HasTitle = True
         x_axis.AxisTitle.Text = x_title
+        x_title = True
 
     # 縦軸のオプション
     y_axis = ch.Axes(AxisType.xlValue)
@@ -388,6 +392,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
     elif y_title not in (None, ""):
         y_axis.HasTitle = True
         y_axis.AxisTitle.Text = y_title
+        y_title = True
         
     if chart_type not in (None,""):
         if chart_type == "bar":
@@ -396,6 +401,8 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
     
     # 系列の設定 ----------------------------------------------------------------------------- 
     use_secondary = False
+    if NS is None:
+        NS = chart.api[1].SeriesCollection().Count
     NS = max(len(series_list), NS)
     for i in range(1, NS + 1):
         if i <= len(series_list):
@@ -508,12 +515,15 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
             if alpha_i not in (None, ""):
                 series.Format.Line.Transparency = float(alpha_i) 
                 
-            axis_name = cfg.get("axis", "primary")
-            if axis_name == "secondary" or axis_name == "y2":
+            axis_name = cfg.get("axis")
+            if axis_name in ("secondary", "y2"):
                 series.AxisGroup = constants.xlSecondary
                 use_secondary = True
-            else:
+            elif axis_name == "primary":
                 series.AxisGroup = constants.xlPrimary
+            elif not use_secondary:
+                if series.AxisGroup == constants.xlSecondary:
+                    use_secondary = True
             
             tl = cfg.get("trendline")
             if tl not in (None, ""):
@@ -611,12 +621,13 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
             if y2_title not in (None, "", False) or p.get("y2") == True:
                 series.AxisGroup = constants.xlSecondary
                 use_secondary = True
-                if y2_title == None:
+                if y2_title is None:
                     y2_title = True
                     
         if use_secondary:
             y2 = ch.Axes(AxisType.xlValue, constants.xlSecondary)
             axes.append(y2)
+            y2_title_space += 20
             if y2_min == "auto":                
                 y2.MinimumScaleIsAuto = True
             elif y2_min not in (None, ""):
@@ -651,6 +662,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
             elif y2_title not in (None, ""):
                 y2.HasTitle = True
                 y2.AxisTitle.Text = y2_title
+                y2_title = True
                      
     except Exception as e:
         print("副軸の設定でエラー:",e)
@@ -739,11 +751,22 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
             ch.HasLegend = True
             if legend_font_size not in (None, ""):
                 ch.Legend.Format.TextFrame2.TextRange.Font.Size = legend_font_size
+            elif p.get("legend_font_size") is not None:
+                ch.Legend.Format.TextFrame2.TextRange.Font.Size = p.get("legend_font_size")
         elif legend is False or (isinstance(legend, str) and any(flag in legend for flag in "TBRLC")):
             ch.HasLegend = False
         
         # プロットエリアの調整
         debug = False
+        
+        if x_title is not False and (x_title is True or x_axis.HasTitle):
+            x_title_space += 10
+        if y_title is not False and (y_title is True or y_axis.HasTitle):
+            y_title_space += 10
+        if use_secondary and y2_title is not False:
+            if y2_title is True or y2.HasTitle:
+                y2_title_space += 10
+            
         if plot_area_space in ("absolute","abs"):
 
             def fit_inside(chart, L=0, T=0, R=0, B=0, it=6, tol=0.8):
@@ -808,12 +831,12 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                         f"Width={pl.InsideWidth:.1f}, Height={pl.InsideHeight:.1f}"
                     )
 
-            fit_inside(chart, L=y_title_space+42, T=title_space+35, R=right_space+20, B=x_title_space+40)
+            fit_inside(chart, L=y_title_space+42, T=title_space+35, R=y2_title_space+right_space+20, B=x_title_space+40)
 
         else:  # relative / dafault
             left   = plot_area.InsideLeft + y_title_space
             top    = plot_area.InsideTop + title_space
-            width  = plot_area.InsideWidth - y_title_space + width_inc
+            width  = plot_area.InsideWidth - y_title_space + width_inc - y2_title_space
             height = plot_area.InsideHeight - title_space - x_title_space + height_inc
 
             if debug:

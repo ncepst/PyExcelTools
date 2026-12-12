@@ -75,7 +75,7 @@ PRESET = {
         "y2_minor_tickmark": None,
         "legend_font_name": "Aptos Narrow 本文",
     },
-    "std": {
+    "std1": {
         "title_font_color": RGB(0,0,0),
         "axis_title_font_color": RGB(0,0,0), 
         "axis_tick_font_color": RGB(0,0,0),
@@ -96,6 +96,7 @@ PRESET = {
         "x_major_tickmark": constants.xlTickMarkInside,
         "y_major_tickmark": constants.xlTickMarkInside,
         "title_font_size": 18,
+        "legend_font_size": 10.5,
     },
     "std3": {
         "x_minor_grid": True,
@@ -147,11 +148,12 @@ PRESET = {
     },
 }
 # std を excel2021 ベースで上書き
-PRESET["std"] = {**PRESET["excel2021"], **PRESET["std"]}
+PRESET["std1"] = {**PRESET["excel2021"], **PRESET["std1"]}
 PRESET["std2"] = {**PRESET["excel2021"], **PRESET["std2"]}
+PRESET["std"] = {**PRESET["excel2021"], **PRESET["std2"]}
 # std ベースで上書き
-PRESET["no_grid"] = {**PRESET["std"], **PRESET["no_grid"]}
-PRESET["grid"] = {**PRESET["std"], **PRESET["grid"]}
+PRESET["no_grid"] = {**PRESET["std1"], **PRESET["no_grid"]}
+PRESET["grid"] = {**PRESET["std1"], **PRESET["grid"]}
 PRESET["std3"] = {**PRESET["std2"], **PRESET["std3"]}
 PRESET["lin"] = {**PRESET["std2"], **PRESET["lin"]}
 PRESET["log"] = {**PRESET["std3"], **PRESET["log"]}
@@ -225,6 +227,7 @@ def ScatterChart(ws,
                  plot_area_space: Literal["relative", "absolute"] = "relative",  # プロットエリア調整時の基準位置を"absolute"/"relative"で指定
                  width_inc = 0,
                  height_inc = 0,
+                 y2_title_space = 0,
                  ):
     r"""
     C:\Users\*****\AppData\Local\Programs\Python\Python31*\Lib\site-packages\exceltools
@@ -349,6 +352,7 @@ def ScatterChart(ws,
     else:
         x_axis.HasTitle = True
         x_axis.AxisTitle.Text = x_title
+        x_title = True
 
     # 縦軸のオプション
     y_axis = ch.Axes(AxisType.xlValue)
@@ -388,6 +392,7 @@ def ScatterChart(ws,
     else:
         y_axis.HasTitle = True
         y_axis.AxisTitle.Text = y_title
+        y_title = True
         
     if chart_type not in (None,""):
         if chart_type == "bar":
@@ -622,6 +627,7 @@ def ScatterChart(ws,
         if use_secondary:
             y2 = ch.Axes(AxisType.xlValue, constants.xlSecondary)
             axes.append(y2)
+            y2_title_space += 20
             if y2_min == "auto":                
                 y2.MinimumScaleIsAuto = True
             elif y2_min not in (None, ""):
@@ -655,6 +661,7 @@ def ScatterChart(ws,
             else:
                 y2.HasTitle = True
                 y2.AxisTitle.Text = y2_title
+                y2_title = True
                     
     except Exception as e:
         print("副軸の設定でエラー:",e)
@@ -732,15 +739,22 @@ def ScatterChart(ws,
             ch.HasLegend = False
         
         # プロットエリアの調整
+        if x_title == True:
+            x_title_space +=10     
+        if y_title == True:
+            y_title_space +=10
+        if y2_title == True:
+            y2_title_space +=10
+
         if plot_area_space in ("absolute","abs"):
             plot_area.InsideLeft   = chart_area.Left + y_title_space
             plot_area.InsideTop    = chart_area.Top + title_space
-            plot_area.InsideWidth  = chart_area.Width - y_title_space + width_inc
+            plot_area.InsideWidth  = chart_area.Width - y_title_space + width_inc - y2_title_space
             plot_area.InsideHeight = chart_area.Height - title_space - x_title_space + height_inc
         else:  # relative / dafault
             plot_area.InsideLeft   = plot_area.InsideLeft + y_title_space
             plot_area.InsideTop    = plot_area.InsideTop + title_space
-            plot_area.InsideWidth  = plot_area.InsideWidth - y_title_space + width_inc
+            plot_area.InsideWidth  = plot_area.InsideWidth - y_title_space + width_inc - y2_title_space
             plot_area.InsideHeight = plot_area.InsideHeight - title_space - x_title_space + height_inc
         
         # 凡例設定
@@ -752,6 +766,8 @@ def ScatterChart(ws,
             ch.HasLegend = True
             if p.get("legend_font_name") is not None:
                 ch.Legend.Format.TextFrame2.TextRange.Font.Name = p.get("legend_font_name")
+            elif p.get("legend_font_size") is not None:
+                ch.Legend.Format.TextFrame2.TextRange.Font.Size = p.get("legend_font_size")
             if legend_font_size not in (None, ""):
                 ch.Legend.Format.TextFrame2.TextRange.Font.Size = legend_font_size
             if legend_width_inc!=0:

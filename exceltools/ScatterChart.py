@@ -228,6 +228,9 @@ def ScatterChart(ws,
                  width_inc = 0,
                  height_inc = 0,
                  y2_title_space = 0,
+                 keep_axis_color: bool = False,     # Trueで軸目盛・軸タイトルの文字色を維持
+                 auto_color: bool = False,           # 自動でカラーを割り当てる場合はTrue
+                 trend_color_black: bool = False,   # Trueで近似曲線を黒、Falseで系列と同色
                  ):
     r"""
     C:\Users\*****\AppData\Local\Programs\Python\Python31*\Lib\site-packages\exceltools
@@ -238,7 +241,7 @@ def ScatterChart(ws,
     "trendline_color":None, "trendline_weight":None, "trendline_style":None, "trendline_option": None, 
     "legend":None, "data_label":None}]
     
-    color = RGB(), "blue", "orange", "green", "yellow", "purple", "brown", "navy", "teal", "cyan", "magenta"
+    color = RGB(), "blue", "orange", "green", "yellow", "purple", "red", "navy", "teal", "cyan", "magenta", "yellow-green"
 
     trendline = 1, 2, 3~6, "exp", "log", "pow", "mov"
     
@@ -251,20 +254,25 @@ def ScatterChart(ws,
     # list / dict はミュータブルのため、デフォルト引数は None
     if series_list is None:
         series_list = [{"color": "blue"}]
-    
+    else:
+        series_list = [cfg.copy() for cfg in series_list]
+ 
     COLOR_NAME_TO_RGB = {
                     "blue": RGB(68,114,196),
-                    "orange":RGB(237,125,49),
+                    "orange":RGB(237,125,49),  
                     "green":RGB(112,173,71),
                     "yellow":RGB(255,192,0),
                     "purple":RGB(112,48,160),
-                    "brown":RGB(192,0,0),
+                    "red":RGB(192,0,0),
                     "navy":RGB(0,32,96),
-                    "gray":RGB(165,165,165),
                     "teal":RGB(0,128,128),
+                    "gray":RGB(165,165,165),            
                     "cyan": RGB(0,255,255),
                     "magenta": RGB(255,0,255),
+                    "yellow-green":RGB(146,208,80)
                     }
+    colors = list(COLOR_NAME_TO_RGB.values())
+    
     for cfg in series_list:
         c = cfg.get("color")
         if isinstance(c, str):
@@ -443,6 +451,9 @@ def ScatterChart(ws,
 
             # 色
             color = cfg.get("color")
+            if color is None and auto_color is True:
+                color = colors[(i - 1) % len(colors)]
+            
             if color not in (None, ""):
                 try:
                     series.Format.Line.ForeColor.RGB = color    # 線の色
@@ -546,7 +557,15 @@ def ScatterChart(ws,
                 if trend is not None:
                     if cfg.get("trendline_name") is not None:
                         trend.Name = cfg.get("trendline_name", "Regression line")
-                    trend.Format.Line.ForeColor.RGB = cfg.get("trendline_color",cfg.get("color",RGB(0,0,0)))
+                        
+                    trend_color = cfg.get("trendline_color")
+                    if trend_color is None:
+                        if trend_color_black is True:
+                            trend_color = RGB(0,0,0)
+                        else:
+                            trend_color = color if color not in (None, "") else RGB(0,0,0)
+                    trend.Format.Line.ForeColor.RGB = trend_color
+                    
                     trend.Format.Line.Weight = cfg.get("trendline_weight", 1.5)
                     Dashstyle = cfg.get("trendline_style", "solid").lower()
                     if Dashstyle in ("dash", "--"):

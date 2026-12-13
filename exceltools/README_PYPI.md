@@ -570,7 +570,7 @@ COLOR_NAME_TO_RGB = {
 ```
 
 `auto_color = True`とした場合の各系列の色は以下のようになります。  
-[![系列色](Pyexceltools/docs/images/image1.png)](https://github.com/ncepst/PyExcelTools/blob/main/docs/images/image1.png)
+![系列色](https://github.com/ncepst/PyExcelTools/blob/main/docs/images/image1.png)
 
 ## 関連リンク
 

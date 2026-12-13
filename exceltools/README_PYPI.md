@@ -569,7 +569,7 @@ COLOR_NAME_TO_RGB = {
                 }
 ```
 
-`auto_color = True`とした場合の各系列の色は以下のようになります。  
+`auto_color = True`とした場合の各系列の色は`COLOR_NAME_TO_RGB`で定義した順番になります。  
 ![系列色](https://github.com/ncepst/PyExcelTools/blob/main/docs/images/image1.png)
 
 ## 関連リンク

@@ -97,7 +97,7 @@ chart1 = ScatterChart(ws = ws,
                       paste_range="A1",
                       width_cm=12.54, 
                       height_cm=7.54,
-                      preset = "std1"
+                      preset = "std1",
                       name = "",
                       title = "",
                       series_list = [{"color": RGB(68,114,196)}],

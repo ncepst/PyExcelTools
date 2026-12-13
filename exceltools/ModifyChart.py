@@ -286,12 +286,12 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
         app = xw.apps.active
         chart = app.api.ActiveChart
         if chart is not None:
-            full_name = chart.Name                    # 例: "Sheet1 グラフ 1"
-            space_index = full_name.find(" ")         # 空白の位置を取得
-            # first_part = full_name[:space_index]
-            second_part = full_name[space_index+1:]   # 空白を除いた残り
-            print ("chart:",second_part)
-            chart = ws.charts(second_part)
+            chart_name = chart.Parent.Name
+            if chart_name not in [c.name for c in ws.charts]:
+                print("埋め込みグラフを選択してください")
+                return
+            print("chart:", chart_name)
+            chart = ws.charts[chart_name]
         else:
             print("アクティブなグラフはありません")
             return
@@ -506,6 +506,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 pass    
             elif "line" in style_i:
                 series.Format.Line.Visible = True
+                series.Format.Line.DashStyle = 1  # msoLineSolid
                 series.Format.Line.Weight = cfg.get("weight", p.get("line_weight"))  # 線の太さ(pt)
             elif isinstance(style_i, str) and ("dash" in style_i or "--" in style_i):
                 series.Format.Line.Visible = True
@@ -575,8 +576,8 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                             trend_color = color if color not in (None, "") else RGB(0,0,0)
                     trend.Format.Line.ForeColor.RGB = trend_color
 
-                    trend.Format.Line.Weight = cfg.get("trendline_weight", 1.5)
-                    Dashstyle = cfg.get("trendline_style", "solid").lower()
+                    trend.Format.Line.Weight = cfg.get("trendline_weight") if cfg.get("trendline_weight") is not None else 1.5
+                    Dashstyle = (cfg.get("trendline_style") or "solid").lower()
                     if Dashstyle in ("dash", "--"):
                         trend.Format.Line.DashStyle = 4
                     elif Dashstyle in ("chain", "-."):
@@ -584,7 +585,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                     else:  # solid / default
                         # trend.Format.Line.DashStyle = constants.xlSolid
                         pass
-                    t_option = cfg.get("trendline_option", "")
+                    t_option = cfg.get("trendline_option") or ""
                     if "eq" in t_option: 
                         trend.DisplayEquation = True # 近似式を表示
                         # trend.DataLabel.Left

@@ -228,8 +228,8 @@ def ScatterChart(ws,
                  width_inc = 0,
                  height_inc = 0,
                  y2_title_space = 0,
-                 auto_color: bool = False,          # 自動でカラーを割り当てる場合はTrue
-                 trend_color_black: bool = False,   # Trueで近似曲線を黒、Falseで系列と同色
+                 auto_color: bool = False,           # 自動でカラーを割り当てる場合はTrue
+                 trend_color_black: bool = False,    # Trueで近似曲線を黒、Falseで系列と同色
                  ):
     r"""
     C:\Users\*****\AppData\Local\Programs\Python\Python31*\Lib\site-packages\exceltools
@@ -410,8 +410,9 @@ def ScatterChart(ws,
     
     # 系列の設定 -----------------------------------------------------------------------------
     use_secondary = False
-    NS = min(row, col)-1
-    NS = max(len(series_list), NS)
+    NS = ch.SeriesCollection().Count
+    if len(series_list) > NS:
+        print(f"series_listの設定数が系列数を超えています: {len(series_list)} > {NS}")
     # print("系列数:", NS)
     for i in range(1, NS + 1):
         if i <= len(series_list):
@@ -567,8 +568,8 @@ def ScatterChart(ws,
                             trend_color = color if color not in (None, "") else RGB(0,0,0)
                     trend.Format.Line.ForeColor.RGB = trend_color
                     
-                    trend.Format.Line.Weight = cfg.get("trendline_weight", 1.5)
-                    Dashstyle = cfg.get("trendline_style", "solid").lower()
+                    trend.Format.Line.Weight = cfg.get("trendline_weight") if cfg.get("trendline_weight") is not None else 1.5
+                    Dashstyle = (cfg.get("trendline_style") or "solid").lower()
                     if Dashstyle in ("dash", "--"):
                         trend.Format.Line.DashStyle = 4
                     elif Dashstyle in ("chain", "-."):
@@ -576,7 +577,7 @@ def ScatterChart(ws,
                     else:  # solid / default
                         # trend.Format.Line.DashStyle = constants.xlSolid
                         pass    
-                    t_option = cfg.get("trendline_option", "")
+                    t_option = cfg.get("trendline_option") or ""
                     if "eq" in t_option: 
                         trend.DisplayEquation = True # 近似式を表示
                         # trend.DataLabel.Left

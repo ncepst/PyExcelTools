@@ -569,6 +569,9 @@ COLOR_NAME_TO_RGB = {
                 }
 ```
 
+`auto_color = True`とした場合の各系列の色は以下のようになります。  
+![系列色](docs/images/image1.png)
+
 ## 関連リンク
 
 **Qiita 投稿記事**

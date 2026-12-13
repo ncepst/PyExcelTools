@@ -6,8 +6,8 @@
 
 使用法:
     from ModifyChart import ModifyChart, RGB
-    # chart に対して標準プリセット "std" の書式設定を適用、系列数=2 を指定
-    ModifyChart(chart, preset="std", NS=2)
+    # 選択中のグラフに対して標準プリセット "std" の書式設定を適用し、凡例の書式設定も行う
+    ModifyChart(preset="std", legend="bw+fb+tb")
 """
 from xlwings.constants import AxisType
 from win32com.client import constants

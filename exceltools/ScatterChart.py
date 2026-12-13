@@ -228,7 +228,7 @@ def ScatterChart(ws,
                  width_inc = 0,
                  height_inc = 0,
                  y2_title_space = 0,
-                 auto_color: bool = False,           # 自動でカラーを割り当てる場合はTrue
+                 auto_color: bool = False,          # 自動でカラーを割り当てる場合はTrue
                  trend_color_black: bool = False,   # Trueで近似曲線を黒、Falseで系列と同色
                  ):
     r"""

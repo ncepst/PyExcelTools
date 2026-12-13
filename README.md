@@ -551,19 +551,24 @@ PRESET = {
 - 系列の色指定については`RGB(r,g,b)`の他に、以下の文字列でも指定できます。
 ```python
 COLOR_NAME_TO_RGB = {
-              "blue": RGB(68,114,196),
-              "orange":RGB(237,125,49),
-              "green":RGB(112,173,71),
-              "yellow":RGB(255,192,0),
-              "purple":RGB(112,48,160),
-              "brown":RGB(192,0,0),
-              "navy":RGB(0,32,96),
-              "gray":RGB(165,165,165),
-              "teal":RGB(0,128,128),
-              "cyan": RGB(0,255,255),
-              "magenta": RGB(255,0,255),
-              }
+                "blue": RGB(68,114,196),
+                "orange":RGB(237,125,49),  
+                "green":RGB(112,173,71),
+                "yellow":RGB(255,192,0),
+                "purple":RGB(112,48,160),
+                "red":RGB(192,0,0),
+                "teal":RGB(0,128,128),
+                "gray":RGB(165,165,165),            
+                "cyan": RGB(0,255,255),
+                "magenta": RGB(255,0,255),
+                "lightblue":RGB(0,176,240),
+                "yellow-green":RGB(146,208,80),
+                "navy":RGB(0,32,96),
+                }
 ```
+
+`auto_color = True`とした場合の各系列の色は`COLOR_NAME_TO_RGB`で定義した順番になります。  
+![系列色](https://github.com/ncepst/PyExcelTools/blob/main/docs/images/image1.png)
 
 ## 関連リンク
 

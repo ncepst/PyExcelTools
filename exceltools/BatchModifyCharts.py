@@ -72,6 +72,7 @@ def BatchModifyCharts(
     keep_axis_color: bool = False,     # Trueで軸目盛・軸タイトルの文字色を維持
     auto_color: bool = False,          # 自動でカラーを割り当てる場合はTrue
     trend_color_black: bool = False,   # Trueで近似曲線を黒、Falseで系列と同色
+    show_series = None,
 ) -> list[Any]:
     """シート・ブック内、または選択中のグラフを一括変更します。
 

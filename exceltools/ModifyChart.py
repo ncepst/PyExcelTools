@@ -116,6 +116,7 @@ PRESET = {
     },
     "y2":{
         "y2": True,
+        "y2_major_tickmark": constants.xlTickMarkOutside,
     },
     "no_grid":{
         "x_major_grid": False,
@@ -186,7 +187,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 smooth: bool = None,         # Trueで曲線、Falseで折れ線
                 marker: Literal["C", "S", "D", "T", "N"] = None,  # マーカー種類: "C":●, "S":■, "D":◆, "T":▲, "N":なし
                 alpha = None,                 # 線の透明度(0~1)
-                x_title: Literal[None, False, "X軸タイトル"] = None,  # X軸タイトル文字列。Falseで無効化、Noneで変更なし
+                x_title: Literal[None, False, "X軸タイトル", "周波数[MHz]"] = None,  # X軸タイトル文字列。Falseで無効化、Noneで変更なし
                 x_title_space = +0,           # プロットエリアを下側に広げる場合はマイナス
                 x_min: float|str|None = None, # X軸最小値, "auto"で自動調整, Noneで変更なし
                 x_max: float|str|None = None, # X軸最大値, "auto"で自動調整, Noneで変更なし
@@ -195,7 +196,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 x_cross = None,               # Y軸との交差位置, Noneまたは空文字で最小値
                 x_format: Literal[None, "0", "0.0", "0.00", "0.0E+00", "0%", "#,##0"] = None,          # X軸表示形式 ("0.00", "0.0E+00", "0%" など), Noneで変更なし
                 x_log: Literal[None, True] = None,      # Trueで対数表示, Noneで変更なし
-                y_title: Literal[None, False, "Y軸タイトル"] = None, # Y軸タイトル, Noneで変更なし
+                y_title: Literal[None, False, "Y軸タイトル", "ゲイン[dB]"] = None, # Y軸タイトル, Noneで変更なし
                 y_title_space = +0,           
                 y_min: float|str|None = None,  
                 y_max: float|str|None = None,  
@@ -230,6 +231,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 keep_axis_color: bool = False,     # Trueで軸目盛・軸タイトルの文字色を維持
                 auto_color: bool = False,          # 自動でカラーを割り当てる場合はTrue
                 trend_color_black: bool = False,   # Trueで近似曲線を黒、Falseで系列と同色
+                show_series = None,
                 ):
     r"""
     C:\Users\*****\AppData\Local\Programs\Python\Python31*\Lib\site-packages\exceltools
@@ -763,6 +765,22 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
             emphasize_line(y_axis,y_bold_line)
     except Exception as e:
         print("チャートエリア、プロットエリアの設定でエラー:",e)
+
+    # =====================================
+    # 表示系列の選択
+    # =====================================
+    if show_series is not None:
+
+        series_collection = ch.FullSeriesCollection()
+        ns_total = series_collection.Count
+
+        selected = set(show_series)
+
+        for i in range(1, ns_total + 1):
+
+            series_collection(i).IsFiltered = (
+                i not in selected
+            )
 
     try: 
         # 軸タイトルの余白に None が指定された場合は既定値の 0 を使う。

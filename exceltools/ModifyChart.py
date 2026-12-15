@@ -1077,7 +1077,7 @@ def add_shape(chart, x_start=None, x_end=None, y_start=None, y_end=None,
                 shape.TextFrame.VerticalAlignment = constants.xlVAlignBottom
     return shape
                 
-def add_line(chart, x=None, y=None, color=RGB(0, 0, 0), weight=1.5, dash=True):
+def add_line(chart, x=None, y=None, color=RGB(0, 0, 0), weight=1.0, dash=True):
     """
     プロットエリア内に基準線を描画する
 

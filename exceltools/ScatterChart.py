@@ -213,7 +213,7 @@ def ScatterChart(ws,
                  smooth = None,
                  marker: Literal["C", "S", "D", "T", "N"] = None,
                  alpha = None,
-                 x_title: Literal[None, False, "X軸タイトル", "周波数[MHz]"] = False,     # 無効化:False
+                 x_title: Literal[None, False, "X軸タイトル", "周波数 [Hz]"] = False,     # 無効化:False
                  x_title_space = -15, # 下に広げる場合はマイナス
                  x_min = None,
                  x_max = None,
@@ -222,7 +222,7 @@ def ScatterChart(ws,
                  x_cross = None,  # None または空文字で X 軸の最小値
                  x_format: Literal[None, "0", "0.0", "0.00", "0.0E+00", "0%", "#,##0"]= None,
                  x_log: Literal[None, True] = None,
-                 y_title: Literal[None, False, "Y軸タイトル", "ゲイン[dB]"] = False,     # 無効化:False
+                 y_title: Literal[None, False, "Y軸タイトル", "ゲイン [dB]"] = False,     # 無効化:False
                  y_title_space = +0,
                  y_min = None,
                  y_max = None,
@@ -249,7 +249,7 @@ def ScatterChart(ws,
                  chart_type: Literal[None, "bar"] = None, 
                  x_bold_line = None,
                  y_bold_line = None,
-                 plot_area_space: Literal["relative", "absolute"] = "relative",  # プロットエリア調整時の基準位置を"absolute"/"relative"で指定
+                 plot_area_space: Literal["relative", "absolute", "unified_relative", "unified_absolute"] = "relative",  # 従来方式 / ModifyChart準拠方式
                  width_inc = 0,
                  height_inc = 0,
                  y2_title_space = 0,
@@ -258,6 +258,7 @@ def ScatterChart(ws,
                  show_series = None,                 # 系列ごとの表示を限定
                  timeout: float | None = None,       # 秒; None は時間制限なし
                  fast_mode: bool = False,            # 画面更新とイベントを一時停止
+                 right_space = 0,                    # unified_absolute時の右余白の追加量(pt)
                  ):
     r"""
     C:\Users\*****\AppData\Local\Programs\Python\Python31*\Lib\site-packages\exceltools
@@ -861,24 +862,105 @@ def ScatterChart(ws,
             else:
                 ch.HasLegend = False
             
-            # プロットエリアの調整
-            if x_title == True:
-                x_title_space +=10     
-            if y_title == True:
-                y_title_space +=10
-            if y2_title == True:
-                y2_title_space +=10
+            if plot_area_space in ("unified_absolute", "unified_abs", "unified_relative", "unified_rel"):
+                # プロットエリアの調整（新規作成時のタイトル指定から判定）
+                if x_title not in (False, ""):
+                    x_title_space += 10
+                if y_title not in (False, ""):
+                    y_title_space += 10
+                if use_secondary and y2_title not in (False, ""):
+                    y2_title_space += 10
+
+                if plot_area_space in ("unified_absolute", "unified_abs"):
+                    def fit_inside(chart, L=0, T=0, R=0, B=0, it=6, tol=0.8):
+                        ch = chart.api[1]
+                        co, ca, pl = ch.Parent, ch.ChartArea, ch.PlotArea
+                        pl.Position = constants.xlChartElementPositionCustom
+
+                        tgtL = float(co.Left) + float(L)
+                        tgtT = float(co.Top)  + float(T)
+                        tgtR = float(co.Left) + float(co.Width)  - float(R)
+                        tgtB = float(co.Top)  + float(co.Height) - float(B)
+
+                        for _ in range(it):
+                            check_timeout("Plot area fitting")
+                            # 現在の Inside（シート基準）を読む
+                            curL = float(ca.Left) + float(pl.InsideLeft)
+                            curT = float(ca.Top)  + float(pl.InsideTop)
+                            curR = curL + float(pl.InsideWidth)
+                            curB = curT + float(pl.InsideHeight)
+
+                            # --- 左（右端固定で合わせる）---
+                            dL = tgtL - curL
+                            if abs(dL) > tol:
+                                # 右端（外形の Right）を維持するように、Left を動かし Width を逆側に補正
+                                right_outer = float(pl.Left) + float(pl.Width)
+                                new_left = float(pl.Left) + dL
+                                new_width = max(right_outer - new_left, 10.0)
+                                pl.Left, pl.Width = new_left, new_width
+
+                                # Inside 再読込（安定させるため）
+                                curL = float(ca.Left) + float(pl.InsideLeft)
+
+                            # --- 右（Left 固定で合わせる）---
+                            curR = float(ca.Left) + float(pl.InsideLeft) + float(pl.InsideWidth)
+                            dR = tgtR - curR
+                            if abs(dR) > tol:
+                                # Left 外形は固定、Width だけ増減
+                                pl.Width = max(float(pl.Width) + dR, 10.0)
+
+                            # --- 上（下端固定で合わせる）---
+                            curT = float(ca.Top) + float(pl.InsideTop)
+                            dT = tgtT - curT
+                            if abs(dT) > tol:
+                                bottom_outer = float(pl.Top) + float(pl.Height)
+                                new_top = float(pl.Top) + dT
+                                new_height = max(bottom_outer - new_top, 10.0)
+                                pl.Top, pl.Height = new_top, new_height
+
+                            # --- 下（Top 固定で合わせる）---
+                            curB = float(ca.Top) + float(pl.InsideTop) + float(pl.InsideHeight)
+                            dB = tgtB - curB
+                            if abs(dB) > tol:
+                                pl.Height = max(float(pl.Height) + dB, 10.0)
+
+                    fit_inside(
+                        chart,
+                        L=y_title_space + 42,
+                        T=title_space + 35,
+                        R=y2_title_space + right_space + 20,
+                        B=x_title_space + 40,
+                    )
+                else:  # unified_relative / unified_rel
+                    left = plot_area.InsideLeft + y_title_space
+                    top = plot_area.InsideTop + title_space
+                    width = plot_area.InsideWidth - y_title_space + width_inc - y2_title_space
+                    height = plot_area.InsideHeight - title_space - x_title_space + height_inc
+
+                    plot_area.InsideLeft = left
+                    plot_area.InsideTop = top
+                    plot_area.InsideWidth = width
+                    plot_area.InsideHeight = height
+
+            else:  # 従来方式（absolute / relative）
+                # プロットエリアの調整
+                if x_title == True:
+                    x_title_space +=10     
+                if y_title == True:
+                    y_title_space +=10
+                if y2_title == True:
+                    y2_title_space +=10
     
-            if plot_area_space in ("absolute","abs"):
-                plot_area.InsideLeft   = chart_area.Left + y_title_space
-                plot_area.InsideTop    = chart_area.Top + title_space
-                plot_area.InsideWidth  = chart_area.Width - y_title_space + width_inc - y2_title_space
-                plot_area.InsideHeight = chart_area.Height - title_space - x_title_space + height_inc
-            else:  # relative / dafault
-                plot_area.InsideLeft   = plot_area.InsideLeft + y_title_space
-                plot_area.InsideTop    = plot_area.InsideTop + title_space
-                plot_area.InsideWidth  = plot_area.InsideWidth - y_title_space + width_inc - y2_title_space
-                plot_area.InsideHeight = plot_area.InsideHeight - title_space - x_title_space + height_inc
+                if plot_area_space in ("absolute","abs"):
+                    plot_area.InsideLeft   = chart_area.Left + y_title_space
+                    plot_area.InsideTop    = chart_area.Top + title_space
+                    plot_area.InsideWidth  = chart_area.Width - y_title_space + width_inc - y2_title_space
+                    plot_area.InsideHeight = chart_area.Height - title_space - x_title_space + height_inc
+                else:  # relative / dafault
+                    plot_area.InsideLeft   = plot_area.InsideLeft + y_title_space
+                    plot_area.InsideTop    = plot_area.InsideTop + title_space
+                    plot_area.InsideWidth  = plot_area.InsideWidth - y_title_space + width_inc - y2_title_space
+                    plot_area.InsideHeight = plot_area.InsideHeight - title_space - x_title_space + height_inc
             
             check_timeout("Legend")
             # 凡例設定

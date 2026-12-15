@@ -28,7 +28,7 @@ def BatchModifyCharts(
     smooth: bool = None,         # Trueで曲線、Falseで折れ線
     marker: Literal["C", "S", "D", "T", "N"] = None,  # マーカー種類: "C":●, "S":■, "D":◆, "T":▲, "N":なし
     alpha = None,                 # 線の透明度(0~1)
-    x_title: Literal[None, False, "X軸タイトル"] = None,  # X軸タイトル文字列。Falseで無効化、Noneで変更なし
+    x_title: Literal[None, False, "X軸タイトル", "周波数 [Hz]"] = None,  # X軸タイトル文字列。Falseで無効化、Noneで変更なし
     x_title_space = +0,           # プロットエリアを下側に広げる場合はマイナス
     x_min: float|str|None = None, # X軸最小値, "auto"で自動調整, Noneで変更なし
     x_max: float|str|None = None, # X軸最大値, "auto"で自動調整, Noneで変更なし
@@ -37,7 +37,7 @@ def BatchModifyCharts(
     x_cross = None,               # Y軸との交差位置, Noneで変更なし
     x_format: Literal[None, "0", "0.0", "0.00", "0.0E+00", "0%", "#,##0"] = None,          # X軸表示形式 ("0.00", "0.0E+00", "0%" など), Noneで変更なし
     x_log: Literal[None, True] = None,      # Trueで対数表示, Noneで変更なし
-    y_title: Literal[None, False, "Y軸タイトル"] = None, # Y軸タイトル, Noneで変更なし
+    y_title: Literal[None, False, "Y軸タイトル", "ゲイン [dB]"] = None, # Y軸タイトル, Noneで変更なし
     y_title_space = +0,
     y_min: float|str|None = None,
     y_max: float|str|None = None,
@@ -64,7 +64,7 @@ def BatchModifyCharts(
     chart_type: Literal[None, "bar"] = None,  # "bar"で棒グラフに変更
     x_bold_line: float|None = None,    # x_bold_line=0でx=0が太線
     y_bold_line: float|None = None,    # y_bold_line=0でy=0が太線
-    plot_area_space: Literal["relative", "absolute"] = "relative", # プロットエリア調整時の基準位置を"absolute"/"relative"で指定
+    plot_area_space: Literal["relative", "absolute", "no_change"] = "relative", # プロットエリア調整時の基準位置を"absolute"/"relative"で指定
     width_inc = 0,                     # プロットエリアの幅増減(pt)
     height_inc = 0,                    # プロットエリアの高さ増減(pt)
     right_space = 0,                   # plot_area_space="abs"のときの右のスペース指定

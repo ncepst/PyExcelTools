@@ -223,7 +223,7 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 chart_type: Literal[None, "bar"] = None,  # "bar"で棒グラフに変更
                 x_bold_line: float|None = None,    # x_bold_line=0でx=0が太線
                 y_bold_line: float|None = None,    # y_bold_line=0でy=0が太線
-                plot_area_space: Literal["relative", "absolute"] = "absolute", # プロットエリア調整時の基準位置を"absolute"/"relative"で指定
+                plot_area_space: Literal["relative", "absolute", "no_change"] = "absolute", # プロットエリア調整時の基準位置を"absolute"/"relative"で指定
                 width_inc = 0,                     # プロットエリアの幅増減(pt)
                 height_inc = 0,                    # プロットエリアの高さ増減(pt)
                 right_space = 0,                   # plot_area_space="abs"のときの右のスペース指定
@@ -283,20 +283,23 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
                 
     if isinstance(chart, str) and chart == "active":
         import xlwings as xw
-        wb = xw.books.active
-        ws = wb.sheets.active
         app = xw.apps.active
-        chart = app.api.ActiveChart
-        if chart is not None:
-            chart_name = chart.Parent.Name
-            if chart_name not in [c.name for c in ws.charts]:
-                print("埋め込みグラフを選択してください")
-                return
-            print("chart:", chart_name)
-            chart = ws.charts[chart_name]
-        else:
+        wb = app.books.active
+        ws = wb.sheets.active
+        active_chart = app.api.ActiveChart
+
+        if active_chart is None:
             print("アクティブなグラフはありません")
             return
+
+        try:
+            chart_name = active_chart.Parent.Name
+            chart = ws.charts[chart_name]
+        except Exception:
+            print("埋め込みグラフを選択してください")
+            return
+
+        print("chart:", chart_name)
       
     # グラフ全体のサイズ変更
     if width_cm not in (None, "", 0):
@@ -810,7 +813,9 @@ def ModifyChart(chart: Any = "active",        # ExcelのChartオブジェクト
             if y2_title is True or y2.HasTitle:
                 y2_title_space += 10
             
-        if plot_area_space in ("absolute","abs"):
+        if plot_area_space == "no_change":
+            pass
+        elif plot_area_space in ("absolute","abs"):
 
             def fit_inside(chart, L=0, T=0, R=0, B=0, it=6, tol=0.8):
                 ch = chart.api[1]
@@ -1078,6 +1083,7 @@ def add_line(chart, x=None, y=None, color=RGB(0, 0, 0), weight=1.5, dash=True):
 
     x : 縦線(x軸の値)
     y : 横線(y軸の値)
+    線形軸・対数軸を自動判定する。
     """
 
     if (x is None) == (y is None):
@@ -1089,16 +1095,30 @@ def add_line(chart, x=None, y=None, color=RGB(0, 0, 0), weight=1.5, dash=True):
     x_axis = ch.Axes(constants.xlCategory)
     y_axis = ch.Axes(constants.xlValue)
 
+    def axis_ratio(value, axis):
+        from math import log10
+
+        axis_min = axis.MinimumScale
+        axis_max = axis.MaximumScale
+        if axis.ScaleType == -4133:  # xlScaleLogarithmic
+            if min(value, axis_min, axis_max) <= 0:
+                raise ValueError("対数軸では正の値を指定してください")
+            value, axis_min, axis_max = map(log10, (value, axis_min, axis_max))
+        ratio = (value - axis_min) / (axis_max - axis_min)
+        if axis.ReversePlotOrder:
+            ratio = 1 - ratio
+        return ratio
+
     # --- 縦線 ---
     if x is not None:
-        x_pos = plot.InsideLeft + (x - x_axis.MinimumScale)/(x_axis.MaximumScale - x_axis.MinimumScale)*plot.InsideWidth
+        x_pos = plot.InsideLeft + axis_ratio(x, x_axis)*plot.InsideWidth
         x1 = x2 = x_pos
         y1 = plot.InsideTop
         y2 = plot.InsideTop + plot.InsideHeight
 
     # --- 横線 ---
     else:
-        y_pos = plot.InsideTop + (1 - (y - y_axis.MinimumScale)/(y_axis.MaximumScale - y_axis.MinimumScale))*plot.InsideHeight
+        y_pos = plot.InsideTop + (1 - axis_ratio(y, y_axis))*plot.InsideHeight
         y1 = y2 = y_pos
         x1 = plot.InsideLeft
         x2 = plot.InsideLeft + plot.InsideWidth

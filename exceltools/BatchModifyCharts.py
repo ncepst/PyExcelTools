@@ -64,7 +64,7 @@ def BatchModifyCharts(
     chart_type: Literal[None, "bar"] = None,  # "bar"で棒グラフに変更
     x_bold_line: float|None = None,    # x_bold_line=0でx=0が太線
     y_bold_line: float|None = None,    # y_bold_line=0でy=0が太線
-    plot_area_space: Literal["relative", "absolute", "no_change"] = "relative", # プロットエリア調整時の基準位置を"absolute"/"relative"で指定
+    plot_area_space: Literal["relative", "absolute", "no_change"] = "absolute", # プロットエリア調整時の基準位置を"absolute"/"relative"で指定
     width_inc = 0,                     # プロットエリアの幅増減(pt)
     height_inc = 0,                    # プロットエリアの高さ増減(pt)
     right_space = 0,                   # plot_area_space="abs"のときの右のスペース指定

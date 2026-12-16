@@ -249,7 +249,8 @@ def ScatterChart(ws,
                  chart_type: Literal[None, "bar"] = None, 
                  x_bold_line = None,
                  y_bold_line = None,
-                 plot_area_space: Literal["relative", "absolute", "unified_relative", "unified_absolute"] = "relative",  # 従来方式 / ModifyChart準拠方式
+                 plot_area_space: Literal["relative", "absolute",                                # 従来方式 
+                                          "unified_relative", "unified_absolute"] = "relative",  # ModifyChart準拠方式
                  width_inc = 0,
                  height_inc = 0,
                  y2_title_space = 0,

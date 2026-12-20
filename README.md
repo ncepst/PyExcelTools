@@ -10,6 +10,8 @@ https://github.com/ncepst/PyExcelTools/tree/main/exceltools
 
 ## 基本的な使い方
 
+[![PyPI](https://img.shields.io/pypi/v/ncepst-exceltools)](https://pypi.org/project/ncepst-exceltools/)
+
 ### インストール方法
 
 ```powershell
@@ -262,7 +264,6 @@ Python から Excel グラフを作成する手段として、`openpyxl` や `xl
 
 そこで、**グラフ作成だけでなく書式設定までを含めて自動化プログラムに組み込めること**を目的として、  
 繰り返し利用可能な汎用関数としてコードを作成し、ライブラリとして公開しました。  
-https://pypi.org/project/ncepst-exceltools/  
 
 これにより、技術資料作成や解析用途における作業効率の向上を図っています。  
 

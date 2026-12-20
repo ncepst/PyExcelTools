@@ -1,3 +1,5 @@
+[![PyPI](https://img.shields.io/pypi/v/ncepst-exceltools)](https://pypi.org/project/ncepst-exceltools/)
+
 ## はじめに
 本リポジトリは、**Pythonで技術資料向けの Excel グラフの体裁を効率的に整える**ことを目的としています。  
 主に **XYプロット（散布図）** を対象としており、測定データやシミュレーションデータなど、繰り返しグラフ作成が必要となる用途を想定しています。   
@@ -9,8 +11,6 @@
 https://github.com/ncepst/PyExcelTools/tree/main/exceltools
 
 ## 基本的な使い方
-
-[![PyPI](https://img.shields.io/pypi/v/ncepst-exceltools)](https://pypi.org/project/ncepst-exceltools/)
 
 ### インストール方法
 

@@ -162,13 +162,13 @@ Sub グラフ作成_選択範囲()
 
     ' 横が長ければ「系列は横」
     seriesByRow = (colCount > rowCount)
-    
+
     Set chartObj = ws.ChartObjects.Add( _
     Left:=rng.Left + rng.Width + 12, _
     Top:=rng.Top, _
     Width:=400, _
     Height:=300)
-    
+
     With chartObj.Chart
         .ChartType = xlXYScatterLines
 
